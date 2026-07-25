@@ -44,4 +44,6 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 
+.env
+
 SkyCast_PRD_2.0.md
