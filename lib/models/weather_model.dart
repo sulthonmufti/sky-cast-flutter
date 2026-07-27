@@ -32,4 +32,18 @@ class WeatherModel {
       dateTime: DateTime.now(),
     );
   }
+
+  // Parsing JSON OpenWeatherMap ke objek WeatherModel
+  factory WeatherModel.fromJson(Map<String, dynamic> json) {
+    return WeatherModel(
+      cityName: json['name'],
+      temperature: json['main']['temp'].toDouble(),
+      feelsLike: json['main']['feels_like'].toDouble(),
+      description: json['weather'][0]['description'],
+      iconCode: json['weather'][0]['icon'],
+      humidity: json['main']['humidity'],
+      windSpeed: json['wind']['speed'].toDouble(),
+      dateTime: DateTime.fromMillisecondsSinceEpoch(json['dt'] * 1000),
+    );
+  }
 }
