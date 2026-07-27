@@ -39,4 +39,15 @@ class ForecastModel {
       ),
     ];
   }
+
+  // Parsing JSON OpenWeatherMap jadi objek ForecastModel
+  factory ForecastModel.fromJson(Map<String, dynamic> json) {
+    return ForecastModel(
+      date: DateTime.fromMillisecondsSinceEpoch(json['dt'] * 1000),
+      minTemp: json['main']['temp_min'].toDouble(),
+      maxTemp: json['main']['temp_max'].toDouble(),
+      iconCode: json['weather'][0]['icon'],
+      description: json['weather'][0]['description'],
+    );
+  }
 }
