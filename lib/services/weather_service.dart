@@ -52,4 +52,43 @@ class WeatherService {
       throw Exception('Gagal mengambil data prakiraan cuaca');
     }
   }
+
+  //ambil cuaca kota tertentu
+  Future<WeatherModel> fetchWeatherByCity(String cityName) async {
+    final url = Uri.parse(
+      '$_baseUrl/weather?q=$cityName&appid=$_apiKey&units=metric',
+    );
+    final response = await http.get(url);
+
+    if (response.statusCode == 200) {
+      return WeatherModel.fromJson(json.decode(response.body));
+    } else {
+      throw Exception(
+        'Kota "$cityName" tidak ditemukan. Coba periksa ejaan Anda.',
+      );
+    }
+  }
+
+  //ambil prakiraan kota tertentu
+  Future<List<ForecastModel>> fetchForecastByCity(String cityName) async {
+    final url = Uri.parse(
+      '$_baseUrl/forecast?q=$cityName&appid=$_apiKey&units=metric',
+    );
+    final response = await http.get(url);
+
+    if (response.statusCode == 200) {
+      final data = json.decode(response.body);
+      final List<dynamic> listData = data['list'];
+
+      final List<ForecastModel> forecastList = [];
+      for (var item in listData) {
+        if (item['dt_txt'].contains('12:00:00')) {
+          forecastList.add(ForecastModel.fromJson(item));
+        }
+      }
+      return forecastList;
+    } else {
+      throw Exception('Gagal mengambil prakiraan untuk kota tersebut.');
+    }
+  }
 }
