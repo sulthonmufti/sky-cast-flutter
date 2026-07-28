@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../providers/weather_provider.dart';
 import '../models/weather_model.dart';
 import '../models/forecast_model.dart';
+import 'search_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -26,7 +27,6 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       body: Consumer<WeatherProvider>(
         builder: (context, provider, child) {
-          //State: Loading
           if (provider.isLoading) {
             return Container(
               width: double.infinity,
@@ -44,7 +44,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     CircularProgressIndicator(color: Colors.white),
                     SizedBox(height: 16),
                     Text(
-                      'Mencari lokasi & cuaca Anda...',
+                      'Mencari lokasi & cuaca...',
                       style: TextStyle(color: Colors.white),
                     ),
                   ],
@@ -53,7 +53,6 @@ class _HomeScreenState extends State<HomeScreen> {
             );
           }
 
-          //State: Error (Misal: Izin ditolak / Tidak ada internet)
           if (provider.errorMessage != null) {
             return Center(
               child: Padding(
@@ -69,11 +68,25 @@ class _HomeScreenState extends State<HomeScreen> {
                       style: const TextStyle(color: Colors.red, fontSize: 16),
                     ),
                     const SizedBox(height: 24),
-                    ElevatedButton(
+
+                    ElevatedButton.icon(
+                      onPressed: () => provider.fetchWeatherData(),
+                      icon: const Icon(Icons.refresh),
+                      label: const Text('Coba Lagi (GPS)'),
+                    ),
+                    const SizedBox(height: 12),
+
+                    TextButton.icon(
                       onPressed: () {
-                        provider.fetchWeatherData(); // Coba lagi
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const SearchScreen(),
+                          ),
+                        );
                       },
-                      child: const Text('Coba Lagi'),
+                      icon: const Icon(Icons.search),
+                      label: const Text('Cari Kota Manual'),
                     ),
                   ],
                 ),
@@ -81,7 +94,6 @@ class _HomeScreenState extends State<HomeScreen> {
             );
           }
 
-          //State: Success
           final weather = provider.weather;
           final forecastList = provider.forecastList;
 
@@ -102,7 +114,42 @@ class _HomeScreenState extends State<HomeScreen> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const SizedBox(height: 40),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 24.0,
+                      vertical: 16.0,
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        IconButton(
+                          icon: const Icon(
+                            Icons.my_location,
+                            color: Colors.white,
+                          ),
+                          onPressed: () => provider.fetchWeatherData(),
+                        ),
+
+                        IconButton(
+                          icon: const Icon(
+                            Icons.search,
+                            color: Colors.white,
+                            size: 28,
+                          ),
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => const SearchScreen(),
+                              ),
+                            );
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const Spacer(),
 
                   Text(
                     weather.cityName,
@@ -164,7 +211,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     ],
                   ),
 
-                  const Spacer(),
+                  const Spacer(flex: 2),
 
                   Container(
                     height: 160,

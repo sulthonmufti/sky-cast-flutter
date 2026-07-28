@@ -61,4 +61,25 @@ class WeatherProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+
+  //cari cuaca dari inputan user
+  Future<void> searchWeatherByCity(String cityName) async {
+    _isLoading = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      final weatherData = await _weatherService.fetchWeatherByCity(cityName);
+      final forecastData = await _weatherService.fetchForecastByCity(cityName);
+
+      // update state pakai data kota baru
+      _weather = weatherData;
+      _forecastList = forecastData;
+    } catch (e) {
+      _errorMessage = e.toString();
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
 }
