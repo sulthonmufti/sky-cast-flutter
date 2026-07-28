@@ -22,11 +22,29 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
+  //background sesuai cuaca
+  List<Color> _getBackgroundColors(String iconCode, String description) {
+    bool isNight = iconCode.endsWith('n');
+    String desc = description.toLowerCase();
+
+    if (isNight) {
+      return const [Color(0xFF0F2027), Color(0xFF203A43), Color(0xFF2C5364)];
+    } else if (desc.contains('hujan') ||
+        desc.contains('rain') ||
+        desc.contains('mendung') ||
+        desc.contains('clouds')) {
+      return const [Color(0xFF4CA1AF), Color(0xFF2C3E50)];
+    } else {
+      return const [Color(0xFF56CCF2), Color(0xFF2F80ED)];
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: Consumer<WeatherProvider>(
         builder: (context, provider, child) {
+          //state loading
           if (provider.isLoading) {
             return Container(
               width: double.infinity,
@@ -53,6 +71,7 @@ class _HomeScreenState extends State<HomeScreen> {
             );
           }
 
+          //state error
           if (provider.errorMessage != null) {
             return Center(
               child: Padding(
@@ -101,11 +120,20 @@ class _HomeScreenState extends State<HomeScreen> {
             return const SizedBox.shrink();
           }
 
-          return Container(
+          //variable panggil warna
+          final gradientColors = _getBackgroundColors(
+            weather.iconCode,
+            weather.description,
+          );
+
+          //state success + nambahin AnimatedContainer
+          return AnimatedContainer(
+            duration: const Duration(seconds: 1),
+            curve: Curves.easeInOut,
             width: double.infinity,
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               gradient: LinearGradient(
-                colors: [Color(0xFF56CCF2), Color(0xFF2F80ED)],
+                colors: gradientColors,
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
               ),
