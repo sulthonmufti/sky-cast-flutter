@@ -5,6 +5,7 @@ import '../providers/weather_provider.dart';
 import '../models/weather_model.dart';
 import '../models/forecast_model.dart';
 import 'search_screen.dart';
+import 'package:lottie/lottie.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -36,6 +37,32 @@ class _HomeScreenState extends State<HomeScreen> {
       return const [Color(0xFF4CA1AF), Color(0xFF2C3E50)];
     } else {
       return const [Color(0xFF56CCF2), Color(0xFF2F80ED)];
+    }
+  }
+
+  //ubah kode ikon jadi animasi Lottie
+  String _getWeatherAnimation(String iconCode) {
+    if (iconCode.contains('01')) {
+      // Cerah
+      return iconCode.endsWith('d')
+          ? 'https://lottie.host/760317e0-99c5-4eb8-b9cc-84eaadbc92cc/y3zFk6q5xP.json' // Matahari
+          : 'https://lottie.host/74737a23-455b-4320-a6ff-8b1be4b0cb89/M8Y4bC7N4t.json'; // Bulan
+    } else if (iconCode.contains('02') ||
+        iconCode.contains('03') ||
+        iconCode.contains('04')) {
+      // Berawan
+      return 'https://lottie.host/805172aa-023a-4da2-9b2d-1fc276f7ed06/q7xLHY1U6A.json';
+    } else if (iconCode.contains('09') ||
+        iconCode.contains('10') ||
+        iconCode.contains('13')) {
+      // Hujan atau Salju
+      return 'https://lottie.host/b0ba29b0-9ce0-482f-b44c-3f41ee1fbb89/m0U71X8q0O.json';
+    } else if (iconCode.contains('11')) {
+      // Badai Petir
+      return 'https://lottie.host/1c7e1bc8-7b96-4074-b4a1-0e86b039dbbc/c989rR7y1s.json';
+    } else {
+      // Default (Berawan)
+      return 'https://lottie.host/805172aa-023a-4da2-9b2d-1fc276f7ed06/q7xLHY1U6A.json';
     }
   }
 
@@ -189,12 +216,20 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   const SizedBox(height: 10),
 
-                  Image.network(
-                    'https://openweathermap.org/img/wn/${weather.iconCode}@4x.png',
-                    width: 150,
-                    height: 150,
-                    errorBuilder: (context, error, stackTrace) =>
-                        const Icon(Icons.cloud, size: 100, color: Colors.white),
+                  // Animasi Lottie
+                  Lottie.network(
+                    _getWeatherAnimation(weather.iconCode),
+                    width: 180,
+                    height: 180,
+                    fit: BoxFit.contain,
+                    // kalo animasi gagal dimuat (misal koneksi lambat), gunakan ikon statis sebagai cadangan
+                    errorBuilder: (context, error, stackTrace) {
+                      return Image.network(
+                        'https://openweathermap.org/img/wn/${weather.iconCode}@4x.png',
+                        width: 150,
+                        height: 150,
+                      );
+                    },
                   ),
 
                   Text(
@@ -218,8 +253,10 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   const SizedBox(height: 20),
 
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 20,
+                    runSpacing: 10,
                     children: [
                       Text(
                         '💧 Kelembapan: ${weather.humidity}%',
@@ -228,7 +265,6 @@ class _HomeScreenState extends State<HomeScreen> {
                           fontSize: 16,
                         ),
                       ),
-                      const SizedBox(width: 20),
                       Text(
                         '💨 Angin: ${weather.windSpeed} m/s',
                         style: const TextStyle(
