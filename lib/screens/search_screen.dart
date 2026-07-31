@@ -12,15 +12,12 @@ class SearchScreen extends StatefulWidget {
 class _SearchScreenState extends State<SearchScreen> {
   final TextEditingController _cityController = TextEditingController();
 
-  void _submitSearch() {
-    final cityName = _cityController.text.trim();
-    if (cityName.isNotEmpty) {
-      //search kota pake provider
+  void _submitSearch(String cityName) {
+    if (cityName.trim().isNotEmpty) {
       Provider.of<WeatherProvider>(
         context,
         listen: false,
-      ).searchWeatherByCity(cityName);
-
+      ).searchWeatherByCity(cityName.trim());
       Navigator.pop(context);
     }
   }
@@ -55,7 +52,6 @@ class _SearchScreenState extends State<SearchScreen> {
             ),
             const SizedBox(height: 20),
 
-            //text field
             TextField(
               controller: _cityController,
               autofocus: true,
@@ -68,12 +64,11 @@ class _SearchScreenState extends State<SearchScreen> {
                 filled: true,
                 fillColor: Colors.grey.shade100,
               ),
-              onSubmitted: (_) => _submitSearch(),
+              onSubmitted: (value) => _submitSearch(value),
             ),
 
             const SizedBox(height: 20),
 
-            //search button
             SizedBox(
               width: double.infinity,
               height: 55,
@@ -84,7 +79,7 @@ class _SearchScreenState extends State<SearchScreen> {
                     borderRadius: BorderRadius.circular(16),
                   ),
                 ),
-                onPressed: _submitSearch,
+                onPressed: () => _submitSearch(_cityController.text),
                 child: const Text(
                   'Cari Cuaca',
                   style: TextStyle(
@@ -93,6 +88,58 @@ class _SearchScreenState extends State<SearchScreen> {
                     fontWeight: FontWeight.bold,
                   ),
                 ),
+              ),
+            ),
+
+            const SizedBox(height: 40),
+
+            //tampilin data riwayat
+            const Text(
+              'Terakhir Dicari',
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: Colors.black87,
+              ),
+            ),
+            const SizedBox(height: 12),
+
+            Expanded(
+              child: Consumer<WeatherProvider>(
+                builder: (context, provider, child) {
+                  final history = provider.searchHistory;
+
+                  if (history.isEmpty) {
+                    return const Text(
+                      'Belum ada riwayat pencarian.',
+                      style: TextStyle(color: Colors.black54),
+                    );
+                  }
+
+                  return ListView.builder(
+                    itemCount: history.length,
+                    itemBuilder: (context, index) {
+                      final city = history[index];
+                      return ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: const Icon(
+                          Icons.history,
+                          color: Colors.black54,
+                        ),
+                        title: Text(city, style: const TextStyle(fontSize: 16)),
+                        trailing: const Icon(
+                          Icons.arrow_forward_ios,
+                          size: 16,
+                          color: Colors.black38,
+                        ),
+                        onTap: () {
+                          //kalo riwayat diklik, langsung cari
+                          _submitSearch(city);
+                        },
+                      );
+                    },
+                  );
+                },
               ),
             ),
           ],

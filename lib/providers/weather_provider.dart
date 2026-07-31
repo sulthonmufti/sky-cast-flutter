@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../models/weather_model.dart';
 import '../models/forecast_model.dart';
 import '../services/weather_service.dart';
@@ -9,19 +10,49 @@ class WeatherProvider with ChangeNotifier {
   final WeatherService _weatherService = WeatherService();
   final LocationService _locationService = LocationService();
 
-  // Variabel State
   WeatherModel? _weather;
   List<ForecastModel>? _forecastList;
   bool _isLoading = false;
   String? _errorMessage;
 
-  // Getter
+  //Riwayat Pencarian
+  List<String> _searchHistory = [];
+  List<String> get searchHistory => _searchHistory;
+
   WeatherModel? get weather => _weather;
   List<ForecastModel>? get forecastList => _forecastList;
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
 
-  //ambil data berdasarkan lokasi
+  //panggil data riwayat
+  WeatherProvider() {
+    _loadSearchHistory();
+  }
+
+  Future<void> _loadSearchHistory() async {
+    final prefs = await SharedPreferences.getInstance();
+    _searchHistory = prefs.getStringList('search_history') ?? [];
+    notifyListeners();
+  }
+
+  //tambah kota ke riwayat
+  Future<void> _addCityToHistory(String cityName) async {
+    final prefs = await SharedPreferences.getInstance();
+
+    _searchHistory.removeWhere(
+      (city) => city.toLowerCase() == cityName.toLowerCase(),
+    );
+
+    _searchHistory.insert(0, cityName);
+
+    if (_searchHistory.length > 5) {
+      _searchHistory = _searchHistory.sublist(0, 5);
+    }
+
+    await prefs.setStringList('search_history', _searchHistory);
+    notifyListeners();
+  }
+
   Future<void> fetchWeatherData() async {
     _isLoading = true;
     _errorMessage = null;
@@ -29,7 +60,6 @@ class WeatherProvider with ChangeNotifier {
 
     try {
       Position position = await _locationService.getCurrentPosition();
-
       final weatherData = await _weatherService.fetchWeatherByLocation(
         position.latitude,
         position.longitude,
@@ -38,7 +68,6 @@ class WeatherProvider with ChangeNotifier {
         position.latitude,
         position.longitude,
       );
-
       final accurateCityName = await _locationService
           .getCityNameFromCoordinates(position.latitude, position.longitude);
 
@@ -62,7 +91,6 @@ class WeatherProvider with ChangeNotifier {
     }
   }
 
-  //cari cuaca dari inputan user
   Future<void> searchWeatherByCity(String cityName) async {
     _isLoading = true;
     _errorMessage = null;
@@ -72,9 +100,10 @@ class WeatherProvider with ChangeNotifier {
       final weatherData = await _weatherService.fetchWeatherByCity(cityName);
       final forecastData = await _weatherService.fetchForecastByCity(cityName);
 
-      // update state pakai data kota baru
       _weather = weatherData;
       _forecastList = forecastData;
+
+      _addCityToHistory(weatherData.cityName);
     } catch (e) {
       _errorMessage = e.toString();
     } finally {
