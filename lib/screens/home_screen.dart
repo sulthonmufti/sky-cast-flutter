@@ -45,24 +45,24 @@ class _HomeScreenState extends State<HomeScreen> {
     if (iconCode.contains('01')) {
       // Cerah
       return iconCode.endsWith('d')
-          ? 'https://lottie.host/760317e0-99c5-4eb8-b9cc-84eaadbc92cc/y3zFk6q5xP.json' // Matahari
-          : 'https://lottie.host/74737a23-455b-4320-a6ff-8b1be4b0cb89/M8Y4bC7N4t.json'; // Bulan
+          ? 'assets/lottie/clear_lm_phoneportrait.json'
+          : 'assets/lottie/clearnight_phoneportrait.json';
     } else if (iconCode.contains('02') ||
         iconCode.contains('03') ||
         iconCode.contains('04')) {
       // Berawan
-      return 'https://lottie.host/805172aa-023a-4da2-9b2d-1fc276f7ed06/q7xLHY1U6A.json';
+      return 'assets/lottie/cloudy_lm_phoneportrait.json';
     } else if (iconCode.contains('09') ||
         iconCode.contains('10') ||
         iconCode.contains('13')) {
       // Hujan atau Salju
-      return 'https://lottie.host/b0ba29b0-9ce0-482f-b44c-3f41ee1fbb89/m0U71X8q0O.json';
+      return 'assets/lottie/showers_phone.json';
     } else if (iconCode.contains('11')) {
       // Badai Petir
-      return 'https://lottie.host/1c7e1bc8-7b96-4074-b4a1-0e86b039dbbc/c989rR7y1s.json';
+      return 'assets/lottie/thunderstorm_lm_phoneportrait.json';
     } else {
       // Default (Berawan)
-      return 'https://lottie.host/805172aa-023a-4da2-9b2d-1fc276f7ed06/q7xLHY1U6A.json';
+      return 'assets/lottie/cloudy_lm_phoneportrait.json';
     }
   }
 
@@ -217,7 +217,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   const SizedBox(height: 10),
 
                   // Animasi Lottie
-                  Lottie.network(
+                  Lottie.asset(
                     _getWeatherAnimation(weather.iconCode),
                     width: 180,
                     height: 180,
