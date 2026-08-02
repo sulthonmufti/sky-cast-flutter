@@ -15,6 +15,10 @@ class WeatherProvider with ChangeNotifier {
   bool _isLoading = false;
   String? _errorMessage;
 
+  // --- Satuan Suhu ---
+  bool _isCelsius = true;
+  bool get isCelsius => _isCelsius;
+
   //Riwayat Pencarian
   List<String> _searchHistory = [];
   List<String> get searchHistory => _searchHistory;
@@ -24,14 +28,45 @@ class WeatherProvider with ChangeNotifier {
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
 
-  //panggil data riwayat
+  // --- Getter suhu yang sudah dikonversi ---
+  double? get displayTemperature {
+    if (_weather == null) return null;
+    return _isCelsius
+        ? _weather!.temperature
+        : (_weather!.temperature * 9 / 5) + 32;
+  }
+
+  // Konversi untuk forecast min/max
+  double convertTemp(double celsius) {
+    return _isCelsius ? celsius : (celsius * 9 / 5) + 32;
+  }
+
+  String get unitLabel => _isCelsius ? '°C' : '°F';
+
+  //panggil data riwayat & preferensi satuan
   WeatherProvider() {
     _loadSearchHistory();
+    _loadUnitPreference();
   }
 
   Future<void> _loadSearchHistory() async {
     final prefs = await SharedPreferences.getInstance();
     _searchHistory = prefs.getStringList('search_history') ?? [];
+    notifyListeners();
+  }
+
+  // --- Load preferensi satuan suhu dari storage ---
+  Future<void> _loadUnitPreference() async {
+    final prefs = await SharedPreferences.getInstance();
+    _isCelsius = prefs.getBool('is_celsius') ?? true;
+    notifyListeners();
+  }
+
+  // --- Toggle satuan suhu C ↔ F ---
+  Future<void> toggleTemperatureUnit() async {
+    _isCelsius = !_isCelsius;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('is_celsius', _isCelsius);
     notifyListeners();
   }
 

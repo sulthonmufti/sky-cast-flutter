@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import '../providers/weather_provider.dart';
-import '../models/weather_model.dart';
-import '../models/forecast_model.dart';
 import 'search_screen.dart';
 import 'package:lottie/lottie.dart';
 
@@ -169,7 +167,7 @@ class _HomeScreenState extends State<HomeScreen> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Padding(
+                    Padding(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 24.0,
                       vertical: 16.0,
@@ -177,6 +175,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
+                        // Tombol GPS
                         IconButton(
                           icon: const Icon(
                             Icons.my_location,
@@ -185,20 +184,87 @@ class _HomeScreenState extends State<HomeScreen> {
                           onPressed: () => provider.fetchWeatherData(),
                         ),
 
-                        IconButton(
-                          icon: const Icon(
-                            Icons.search,
-                            color: Colors.white,
-                            size: 28,
-                          ),
-                          onPressed: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => const SearchScreen(),
+                        // Baris kanan: toggle satuan + search
+                        Row(
+                          children: [
+                            // --- Tombol Toggle °C / °F ---
+                            GestureDetector(
+                              onTap: () => provider.toggleTemperatureUnit(),
+                              child: AnimatedContainer(
+                                duration: const Duration(milliseconds: 300),
+                                curve: Curves.easeInOut,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 5,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withValues(alpha: 0.2),
+                                  borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(
+                                    color: Colors.white.withValues(alpha: 0.5),
+                                    width: 1.2,
+                                  ),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    // Label °C
+                                    AnimatedDefaultTextStyle(
+                                      duration: const Duration(milliseconds: 250),
+                                      style: TextStyle(
+                                        color: provider.isCelsius
+                                            ? Colors.white
+                                            : Colors.white38,
+                                        fontSize: 13,
+                                        fontWeight: provider.isCelsius
+                                            ? FontWeight.bold
+                                            : FontWeight.normal,
+                                      ),
+                                      child: const Text('°C'),
+                                    ),
+                                    const SizedBox(width: 4),
+                                    // Divider
+                                    Container(
+                                      width: 1,
+                                      height: 12,
+                                      color: Colors.white54,
+                                    ),
+                                    const SizedBox(width: 4),
+                                    // Label °F
+                                    AnimatedDefaultTextStyle(
+                                      duration: const Duration(milliseconds: 250),
+                                      style: TextStyle(
+                                        color: !provider.isCelsius
+                                            ? Colors.white
+                                            : Colors.white38,
+                                        fontSize: 13,
+                                        fontWeight: !provider.isCelsius
+                                            ? FontWeight.bold
+                                            : FontWeight.normal,
+                                      ),
+                                      child: const Text('°F'),
+                                    ),
+                                  ],
+                                ),
                               ),
-                            );
-                          },
+                            ),
+                            // Tombol Search
+                            IconButton(
+                              icon: const Icon(
+                                Icons.search,
+                                color: Colors.white,
+                                size: 28,
+                              ),
+                              onPressed: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => const SearchScreen(),
+                                  ),
+                                );
+                              },
+                            ),
+                          ],
                         ),
                       ],
                     ),
@@ -232,8 +298,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     },
                   ),
 
+                  // Suhu utama (dikonversi sesuai satuan)
                   Text(
-                    '${weather.temperature.round()}°',
+                    '${provider.displayTemperature?.round() ?? weather.temperature.round()}${provider.unitLabel}',
                     style: const TextStyle(
                       fontSize: 80,
                       color: Colors.white,
@@ -281,7 +348,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     height: 160,
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     decoration: BoxDecoration(
-                      color: Colors.black.withOpacity(0.2),
+                      color: Colors.black.withValues(alpha: 0.2),
                       borderRadius: const BorderRadius.vertical(
                         top: Radius.circular(30),
                       ),
@@ -319,8 +386,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                     ),
                               ),
 
+                              // Suhu forecast (dikonversi)
                               Text(
-                                '${forecast.minTemp.round()}° / ${forecast.maxTemp.round()}°',
+                                '${provider.convertTemp(forecast.minTemp).round()}° / ${provider.convertTemp(forecast.maxTemp).round()}°',
                                 style: const TextStyle(
                                   color: Colors.white,
                                   fontWeight: FontWeight.bold,
