@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import '../providers/weather_provider.dart';
-import '../models/weather_model.dart';
-import '../models/forecast_model.dart';
 import 'search_screen.dart';
 import 'package:lottie/lottie.dart';
 
@@ -45,24 +43,24 @@ class _HomeScreenState extends State<HomeScreen> {
     if (iconCode.contains('01')) {
       // Cerah
       return iconCode.endsWith('d')
-          ? 'https://lottie.host/760317e0-99c5-4eb8-b9cc-84eaadbc92cc/y3zFk6q5xP.json' // Matahari
-          : 'https://lottie.host/74737a23-455b-4320-a6ff-8b1be4b0cb89/M8Y4bC7N4t.json'; // Bulan
+          ? 'assets/lottie/clear_lm_phoneportrait.json'
+          : 'assets/lottie/clearnight_phoneportrait.json';
     } else if (iconCode.contains('02') ||
         iconCode.contains('03') ||
         iconCode.contains('04')) {
       // Berawan
-      return 'https://lottie.host/805172aa-023a-4da2-9b2d-1fc276f7ed06/q7xLHY1U6A.json';
+      return 'assets/lottie/cloudy_lm_phoneportrait.json';
     } else if (iconCode.contains('09') ||
         iconCode.contains('10') ||
         iconCode.contains('13')) {
       // Hujan atau Salju
-      return 'https://lottie.host/b0ba29b0-9ce0-482f-b44c-3f41ee1fbb89/m0U71X8q0O.json';
+      return 'assets/lottie/showers_phone.json';
     } else if (iconCode.contains('11')) {
       // Badai Petir
-      return 'https://lottie.host/1c7e1bc8-7b96-4074-b4a1-0e86b039dbbc/c989rR7y1s.json';
+      return 'assets/lottie/thunderstorm_lm_phoneportrait.json';
     } else {
       // Default (Berawan)
-      return 'https://lottie.host/805172aa-023a-4da2-9b2d-1fc276f7ed06/q7xLHY1U6A.json';
+      return 'assets/lottie/cloudy_lm_phoneportrait.json';
     }
   }
 
@@ -169,7 +167,7 @@ class _HomeScreenState extends State<HomeScreen> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Padding(
+                    Padding(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 24.0,
                       vertical: 16.0,
@@ -177,6 +175,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
+                        // Tombol GPS
                         IconButton(
                           icon: const Icon(
                             Icons.my_location,
@@ -185,20 +184,87 @@ class _HomeScreenState extends State<HomeScreen> {
                           onPressed: () => provider.fetchWeatherData(),
                         ),
 
-                        IconButton(
-                          icon: const Icon(
-                            Icons.search,
-                            color: Colors.white,
-                            size: 28,
-                          ),
-                          onPressed: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => const SearchScreen(),
+                        // Baris kanan: toggle satuan + search
+                        Row(
+                          children: [
+                            // --- Tombol Toggle °C / °F ---
+                            GestureDetector(
+                              onTap: () => provider.toggleTemperatureUnit(),
+                              child: AnimatedContainer(
+                                duration: const Duration(milliseconds: 300),
+                                curve: Curves.easeInOut,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 5,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withValues(alpha: 0.2),
+                                  borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(
+                                    color: Colors.white.withValues(alpha: 0.5),
+                                    width: 1.2,
+                                  ),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    // Label °C
+                                    AnimatedDefaultTextStyle(
+                                      duration: const Duration(milliseconds: 250),
+                                      style: TextStyle(
+                                        color: provider.isCelsius
+                                            ? Colors.white
+                                            : Colors.white38,
+                                        fontSize: 13,
+                                        fontWeight: provider.isCelsius
+                                            ? FontWeight.bold
+                                            : FontWeight.normal,
+                                      ),
+                                      child: const Text('°C'),
+                                    ),
+                                    const SizedBox(width: 4),
+                                    // Divider
+                                    Container(
+                                      width: 1,
+                                      height: 12,
+                                      color: Colors.white54,
+                                    ),
+                                    const SizedBox(width: 4),
+                                    // Label °F
+                                    AnimatedDefaultTextStyle(
+                                      duration: const Duration(milliseconds: 250),
+                                      style: TextStyle(
+                                        color: !provider.isCelsius
+                                            ? Colors.white
+                                            : Colors.white38,
+                                        fontSize: 13,
+                                        fontWeight: !provider.isCelsius
+                                            ? FontWeight.bold
+                                            : FontWeight.normal,
+                                      ),
+                                      child: const Text('°F'),
+                                    ),
+                                  ],
+                                ),
                               ),
-                            );
-                          },
+                            ),
+                            // Tombol Search
+                            IconButton(
+                              icon: const Icon(
+                                Icons.search,
+                                color: Colors.white,
+                                size: 28,
+                              ),
+                              onPressed: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => const SearchScreen(),
+                                  ),
+                                );
+                              },
+                            ),
+                          ],
                         ),
                       ],
                     ),
@@ -217,7 +283,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   const SizedBox(height: 10),
 
                   // Animasi Lottie
-                  Lottie.network(
+                  Lottie.asset(
                     _getWeatherAnimation(weather.iconCode),
                     width: 180,
                     height: 180,
@@ -232,8 +298,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     },
                   ),
 
+                  // Suhu utama (dikonversi sesuai satuan)
                   Text(
-                    '${weather.temperature.round()}°',
+                    '${provider.displayTemperature?.round() ?? weather.temperature.round()}${provider.unitLabel}',
                     style: const TextStyle(
                       fontSize: 80,
                       color: Colors.white,
@@ -281,7 +348,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     height: 160,
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     decoration: BoxDecoration(
-                      color: Colors.black.withOpacity(0.2),
+                      color: Colors.black.withValues(alpha: 0.2),
                       borderRadius: const BorderRadius.vertical(
                         top: Radius.circular(30),
                       ),
@@ -319,8 +386,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                     ),
                               ),
 
+                              // Suhu forecast (dikonversi)
                               Text(
-                                '${forecast.minTemp.round()}° / ${forecast.maxTemp.round()}°',
+                                '${provider.convertTemp(forecast.minTemp).round()}° / ${provider.convertTemp(forecast.maxTemp).round()}°',
                                 style: const TextStyle(
                                   color: Colors.white,
                                   fontWeight: FontWeight.bold,
